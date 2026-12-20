@@ -5,6 +5,12 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <title>Peak - [atBread]</title>
 
+  <!-- 首帧背景：外部 CSS/图片就绪前先铺深色底 + bg.webp，避免跨域跳转落地时闪白 -->
+  <style>
+    html, body { background: #07080f url("./src/bg.webp") center / cover no-repeat !important; }
+  </style>
+  <link rel="preload" as="image" href="./src/bg.webp" fetchpriority="high" />
+
   <!-- 微软 Fluent UI 设计令牌（组件脚本在 src/main.js 中动态加载） -->
   <link rel="preconnect" href="https://unpkg.com" crossorigin />
   <link rel="preconnect" href="https://esm.sh" crossorigin />
@@ -13,7 +19,6 @@
   <script src="./src/main.js"></script>
 </head>
 <body>
-  <!-- 顶栏：参考 ClassIsland 站点顶栏 -->
   <header class="app-bar">
     <div class="app-bar__content">
       <div class="app-bar__left">
