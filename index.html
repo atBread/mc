@@ -54,6 +54,8 @@
             <div class="dropdown__clip">
               <div class="dropdown__inner">
                 <div class="download-options">
+                  <fluent-button appearance="outline" size="large" id="changelogToggle"
+                                 aria-haspopup="dialog" aria-controls="changelogDialog">更新日志</fluent-button>
                   <a class="download-link" tabindex="-1" href="https://dl.atbrea.de/?area=cn&amp;document=Peak-1.21.1.zip">
                     <fluent-button appearance="primary" size="large">直链1 (CN)</fluent-button>
                   </a>
@@ -159,6 +161,74 @@
       </div>
 
       <fluent-button slot="action" appearance="primary" id="helpClose">知道了</fluent-button>
+    </fluent-dialog-body>
+  </fluent-dialog>
+
+  <!-- 更新日志对话框：点击下载下拉里的「更新日志」弹出 -->
+  <fluent-dialog id="changelogDialog" class="help-dialog" type="modal" aria-labelledby="changelogTitle">
+    <fluent-dialog-body>
+      <h2 slot="title" id="changelogTitle">更新日志</h2>
+
+      <div id="changelogBody" class="help-content changelog">
+        <p class="help-content__lead">以下为整合包的版本变更记录，最新版本在最上方。</p>
+
+        <section class="cl-version">
+          <div class="cl-version__head">
+            <span class="cl-version__tag">v1.0.1</span>
+            <span class="cl-version__date">2026/12/20</span>
+            <span class="cl-version__badge">最新</span>
+          </div>
+
+          <div class="cl-group">
+            <p class="cl-group__title">概览</p>
+            <dl class="help-facts">
+              <dt>包体积</dt>
+              <dd>88.6 MB → <strong>111.0 MB</strong></dd>
+
+              <dt>资源包</dt>
+              <dd>0 → <strong>1</strong></dd>
+            </dl>
+          </div>
+
+          <div class="cl-group">
+            <p class="cl-group__title">新增</p>
+            <ol class="cl-list">
+              <li>
+                <p class="cl-list__title">整合资源包（22.8 MB）</p>
+                <ul class="cl-sublist">
+                  <li>主界面美化：合并 Icons 资源包，替代原版全景图</li>
+                  <li>合并 Xaero 地图 Mod 的汉化包</li>
+                </ul>
+              </li>
+              <li>
+                <p class="cl-list__title">模组版本升级到上游</p>
+                <ul class="cl-sublist">
+                  <li><code>CustomSkinLoader_Universal-15.2.jar</code>　15.1 → <strong>15.2</strong></li>
+                  <li><code>jecharacters-1.21.1-fabric-5.1.0.jar</code>　5.0.1 → <strong>5.1.0</strong></li>
+                </ul>
+              </li>
+            </ol>
+          </div>
+        </section>
+
+        <section class="cl-version">
+          <div class="cl-version__head">
+            <span class="cl-version__tag">v1.0.0-fix</span>
+            <span class="cl-version__date">2026/12/18</span>
+          </div>
+          <p class="cl-version__note">首页外观修正。</p>
+        </section>
+
+        <section class="cl-version">
+          <div class="cl-version__head">
+            <span class="cl-version__tag">v1.0.0</span>
+            <span class="cl-version__date">2025/02/13</span>
+          </div>
+          <p class="cl-version__note">首版发布。</p>
+        </section>
+      </div>
+
+      <fluent-button slot="action" appearance="primary" id="changelogClose">关闭</fluent-button>
     </fluent-dialog-body>
   </fluent-dialog>
 

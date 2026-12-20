@@ -12,6 +12,7 @@
   --stack-w: 330px;           /* 竖排时单个按钮宽度 = 原先横排三按钮组的总宽 */
   --veil-black: 0, 0, 0;
   --ease-fluent: cubic-bezier(0.33, 0, 0.67, 1);
+  --ease-back: cubic-bezier(0.45, 1.45, 0.8, 1);   /* EaseOutBack：展开时带回弹 */
 
   /* 顶栏尺寸（参考 ClassIsland 站点顶栏） */
   --appbar-h: 48px;
@@ -230,11 +231,21 @@ fluent-button {
 }
 
 /* ============ 下拉区（下载选项 / 服务器状态）：展开只增加高度 ============ */
+/* 回弹实现：fr 轨道在内容自适应容器里不会超过内容高度，曲线过冲的部分会被削掉。
+   所以额外注册一个可动画的 --pop 走同一条 EaseOutBack 曲线，把「超过 100px 的部分」
+   换算成一段只在过冲阶段出现的额外高度，静止时为 0 —— 整组按钮先冲过头再落回原位。 */
+@property --pop {
+  syntax: '<length>';
+  inherits: true;
+  initial-value: 0px;
+}
+
 .dropdown {
   position: relative;
   z-index: 1;
   display: grid;
   grid-template-rows: 0fr;
+  --pop: 0px;
   opacity: 0;
   visibility: hidden;
   pointer-events: none;
@@ -244,13 +255,16 @@ fluent-button {
     visibility 0s linear 0.3s;
 }
 
+/* 展开：EaseOutBack 回弹曲线，整体 0.5s；收起仍用原曲线 */
 .dock-group.is-open > .dropdown {
   grid-template-rows: 1fr;
+  --pop: 100px;
   opacity: 1;
   visibility: visible;
   pointer-events: auto;
   transition:
-    grid-template-rows 0.3s var(--ease-fluent),
+    grid-template-rows 0.5s var(--ease-back),
+    --pop 0.5s var(--ease-back),
     opacity 0.22s ease 0.04s,
     visibility 0s linear 0s;
 }
@@ -262,19 +276,21 @@ fluent-button {
 
 .dropdown__inner {
   padding-top: 8px;                 /* 与上方触发按钮的间距，随展开收起 */
+  padding-bottom: max(0px, calc(var(--pop) - 100px));   /* 仅过冲阶段出现，静止时为 0 */
 }
 
-/* 下载下拉：两个直链按钮 */
+/* 下载下拉：三个按钮 */
 .download-options {
   display: flex;
   flex-direction: column;
   gap: 8px;
-  transform: translateY(-6px);
+  transform: translateY(-12px);
   transition: transform 0.3s var(--ease-fluent);
 }
 
 .dock-group.is-open .download-options {
   transform: translateY(0);
+  transition: transform 0.5s var(--ease-back);   /* 与高度同步回弹 */
 }
 
 .download-options fluent-button {
@@ -331,12 +347,13 @@ fluent-button {
   background: rgba(41, 41, 41, 0.82);
   border: 1px solid var(--colorNeutralStroke3, #3d3d3d);
   box-shadow: var(--shadow16), inset 0 1px 0 rgba(255, 255, 255, 0.06);
-  transform: translateY(-6px);
+  transform: translateY(-12px);
   transition: transform 0.3s var(--ease-fluent);
 }
 
 .dock-group.is-open .server-card {
   transform: translateY(0);
+  transition: transform 0.5s var(--ease-back);   /* 与高度同步回弹 */
 }
 
 /* 头部：图标 + 名称/状态 + 地址 */
@@ -768,4 +785,98 @@ fluent-button {
   font: inherit;
   font-size: 14px;
   cursor: pointer;
+}
+
+/* ============ 更新日志（沿用帮助对话框的排版骨架） ============ */
+.changelog {
+  gap: 16px;
+}
+
+/* 每个版本一块，块间用细分隔线区分 */
+.cl-version {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding-top: 14px;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.cl-version:first-of-type {
+  padding-top: 0;
+  border-top: none;
+}
+
+.cl-version__head {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+}
+
+.cl-version__tag {
+  font-size: 15px;
+  line-height: 20px;
+  font-weight: 600;
+  color: var(--colorNeutralForeground1, #ffffff);
+}
+
+.cl-version__date {
+  font-size: 12px;
+  line-height: 16px;
+  color: var(--colorNeutralForeground3, #adadad);
+}
+
+.cl-version__badge {
+  margin-left: auto;
+  padding: 0 8px;
+  border-radius: 999px;
+  background: var(--colorPaletteGreenBackground2, #094509);
+  color: var(--colorPaletteGreenForeground1, #54b054);
+  font-size: 11px;
+  line-height: 18px;
+  font-weight: 600;
+}
+
+.cl-group {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.cl-group__title {
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: 600;
+  color: var(--colorNeutralForeground3, #adadad);
+}
+
+.cl-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0;
+  padding-left: 18px;
+}
+
+.cl-list__title {
+  font-weight: 600;
+  color: var(--colorNeutralForeground1, #ffffff);
+}
+
+.cl-sublist {
+  margin: 2px 0 0;
+  padding-left: 18px;
+  color: var(--colorNeutralForeground2, #d6d6d6);
+}
+
+.cl-sublist li + li {
+  margin-top: 2px;
+}
+
+/* 窄屏下长文件名允许折行，避免横向溢出 */
+.cl-sublist code {
+  word-break: break-all;
+}
+
+.cl-version__note {
+  color: var(--colorNeutralForeground2, #d6d6d6);
 }

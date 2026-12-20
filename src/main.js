@@ -3,12 +3,12 @@
    1) 加载 Fluent UI Web Components + 深色主题令牌（CDN，失败不影响页面交互）
    2) 下拉组（下载选项 / 服务器状态）互斥展开
    3) 根据 ip span 的返回值同步在线状态胶囊
-   4) 顶栏「帮助」对话框：优先 Fluent dialog，组件不可用时用原生 <dialog> 兜底
+   4) 对话框（帮助 / 更新日志）：优先 Fluent dialog，组件不可用时用原生 <dialog> 兜底
    ========================================================= */
 (function () {
   'use strict';
 
-  var restoreHelp = null;   /* Fluent 组件加载完成后，把兜底对话框里的内容迁回 */
+  var restoreDialogs = [];   /* Fluent 组件加载完成后，把兜底对话框里的正文迁回 */
 
   /* ---- 1) Fluent 组件与主题：动态导入，CDN 不可用时页面依然可交互 ---- */
   (async function loadFluent() {
@@ -19,7 +19,7 @@
       if (globalThis.Fluent && tokens && tokens.webDarkTheme) {
         globalThis.Fluent.setTheme(tokens.webDarkTheme);
       }
-      if (restoreHelp) restoreHelp();
+      restoreDialogs.forEach(function (restore) { restore(); });
     } catch (err) {
       console.warn('[Peak] Fluent UI 组件加载失败，页面交互不受影响：', err);
     }
@@ -100,66 +100,71 @@
     /* 查询脚本长时间没有返回时兜底 */
     setTimeout(function () { timedOut = true; syncStatus(); }, 8000);
 
-    /* ---- 4) 帮助对话框：优先 Fluent dialog ---- */
-    var helpBtn = document.getElementById('helpToggle');
-    var helpDialog = document.getElementById('helpDialog');
-    var helpBody = document.getElementById('helpBody');
-    var helpClose = document.getElementById('helpClose');
-    var fallback = null;
+    /* ---- 4) 对话框：优先 Fluent dialog，组件不可用时用原生 <dialog> 兜底 ---- */
+    function wireDialog(btnId, dialogId, bodyId, closeId, title, closeText) {
+      var btn = document.getElementById(btnId);
+      var dialog = document.getElementById(dialogId);
+      var content = document.getElementById(bodyId);
+      var closeBtn = document.getElementById(closeId);
+      var fallback = null;
 
-    function fluentReady() {
-      return !!(customElements.get('fluent-dialog') && typeof helpDialog.show === 'function');
-    }
+      if (!btn || !dialog || !content || !closeBtn) return;
 
-    /* 组件不可用时用原生 <dialog> 兜底，正文复用同一份节点 */
-    function openFallback() {
-      if (!fallback) {
-        fallback = document.createElement('dialog');
-        fallback.className = 'help-fallback';
-
-        var body = document.createElement('div');
-        body.className = 'help-fallback__body';
-
-        var title = document.createElement('h2');
-        title.className = 'help-fallback__title';
-        title.textContent = '帮助';
-
-        var close = document.createElement('button');
-        close.type = 'button';
-        close.className = 'help-fallback__close';
-        close.textContent = '知道了';
-        close.addEventListener('click', function () { fallback.close(); });
-
-        body.appendChild(title);
-        body.appendChild(helpBody);
-        body.appendChild(close);
-        fallback.appendChild(body);
-        document.body.appendChild(fallback);
+      function fluentReady() {
+        return !!(customElements.get('fluent-dialog') && typeof dialog.show === 'function');
       }
 
-      if (typeof fallback.showModal === 'function') fallback.showModal();
-      else fallback.setAttribute('open', '');
-    }
+      /* 兜底对话框复用同一份正文节点，不重复写内容 */
+      function openFallback() {
+        if (!fallback) {
+          fallback = document.createElement('dialog');
+          fallback.className = 'help-fallback';
 
-    restoreHelp = function () {
-      if (!fallback) return;
-      helpClose.parentNode.insertBefore(helpBody, helpClose);
-      fallback.remove();
-      fallback = null;
-    };
+          var wrap = document.createElement('div');
+          wrap.className = 'help-fallback__body';
 
-    if (helpBtn && helpDialog && helpBody && helpClose) {
-      helpBtn.addEventListener('click', function () {
+          var heading = document.createElement('h2');
+          heading.className = 'help-fallback__title';
+          heading.textContent = title;
+
+          var close = document.createElement('button');
+          close.type = 'button';
+          close.className = 'help-fallback__close';
+          close.textContent = closeText;
+          close.addEventListener('click', function () { fallback.close(); });
+
+          wrap.appendChild(heading);
+          wrap.appendChild(content);
+          wrap.appendChild(close);
+          fallback.appendChild(wrap);
+          document.body.appendChild(fallback);
+        }
+
+        if (typeof fallback.showModal === 'function') fallback.showModal();
+        else fallback.setAttribute('open', '');
+      }
+
+      restoreDialogs.push(function () {
+        if (!fallback) return;
+        closeBtn.parentNode.insertBefore(content, closeBtn);
+        fallback.remove();
+        fallback = null;
+      });
+
+      btn.addEventListener('click', function () {
         if (fluentReady()) {
-          helpClose.setAttribute('autofocus', '');   /* 打开后焦点落在「知道了」 */
-          helpDialog.show();
+          closeBtn.setAttribute('autofocus', '');   /* 打开后焦点落在关闭按钮 */
+          dialog.show();
         } else {
           openFallback();
         }
       });
 
-      helpClose.addEventListener('click', function () { helpDialog.hide(); });
+      closeBtn.addEventListener('click', function () { dialog.hide(); });
     }
+
+    wireDialog('helpToggle', 'helpDialog', 'helpBody', 'helpClose', '帮助', '知道了');
+    wireDialog('changelogToggle', 'changelogDialog', 'changelogBody', 'changelogClose', '更新日志', '关闭');
   }
 
   if (document.readyState === 'loading') {
