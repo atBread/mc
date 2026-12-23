@@ -19,6 +19,7 @@
   <script src="./src/main.js"></script>
 </head>
 <body>
+  <!-- 顶栏：参考 ClassIsland 站点顶栏 -->
   <header class="app-bar">
     <div class="app-bar__content">
       <div class="app-bar__left">
@@ -50,6 +51,7 @@
           <fluent-button appearance="primary" size="large" id="downloadToggle"
                          aria-expanded="false" aria-controls="downloadPanel" aria-haspopup="true">
             下载整合包
+            <span class="toggle-meta">「<span class="toggle-meta__ver">v1.0.1</span> · 2026/12/20」</span>
             <svg class="toggle-chevron" slot="end" viewBox="0 0 16 16" aria-hidden="true">
               <path d="M3.15 5.65c.2-.2.5-.2.7 0L8 9.79l4.15-4.14a.5.5 0 0 1 .7.7l-4.5 4.5a.5.5 0 0 1-.7 0l-4.5-4.5a.5.5 0 0 1 0-.7Z"/>
             </svg>
@@ -61,10 +63,10 @@
                 <div class="download-options">
                   <fluent-button appearance="outline" size="large" id="changelogToggle"
                                  aria-haspopup="dialog" aria-controls="changelogDialog">更新日志</fluent-button>
-                  <a class="download-link" tabindex="-1" href="https://dl.atbrea.de/?area=cn&amp;document=Peak-1.21.1.zip">
+                  <a class="download-link" tabindex="-1" href="https://dl.atbrea.de/?area=cn">
                     <fluent-button appearance="primary" size="large">直链1 (CN)</fluent-button>
                   </a>
-                  <a class="download-link" tabindex="-1" href="https://dl.atbrea.de/?area=jp&amp;document=Peak-1.21.1.zip">
+                  <a class="download-link" tabindex="-1" href="https://dl.atbrea.de/?area=jp">
                     <fluent-button appearance="primary" size="large">直链2 (Global)</fluent-button>
                   </a>
                 </div>
@@ -182,6 +184,16 @@
             <span class="cl-version__tag">v1.0.1</span>
             <span class="cl-version__date">2026/12/20</span>
             <span class="cl-version__badge">最新</span>
+
+            <div class="cl-download">
+              <span class="cl-download__label">下载此版本</span>
+              <a class="download-link cl-download__btn" tabindex="-1" href="https://dl.atbrea.de/?area=cn">
+                <fluent-button appearance="outline" size="small">CN</fluent-button>
+              </a>
+              <a class="download-link cl-download__btn" tabindex="-1" href="https://dl.atbrea.de/?area=jp">
+                <fluent-button appearance="outline" size="small">GLOBAL</fluent-button>
+              </a>
+            </div>
           </div>
 
           <div class="cl-group">
@@ -220,6 +232,16 @@
           <div class="cl-version__head">
             <span class="cl-version__tag">v1.0.0-fix</span>
             <span class="cl-version__date">2026/12/18</span>
+
+            <div class="cl-download">
+              <span class="cl-download__label">下载此版本</span>
+              <a class="download-link cl-download__btn" tabindex="-1" href="https://dl.atbrea.de/?area=cn&amp;document=Peak-1.21.1.zip">
+                <fluent-button appearance="outline" size="small">CN</fluent-button>
+              </a>
+              <a class="download-link cl-download__btn" tabindex="-1" href="https://dl.atbrea.de/?area=jp&amp;document=Peak-1.21.1.zip">
+                <fluent-button appearance="outline" size="small">GLOBAL</fluent-button>
+              </a>
+            </div>
           </div>
           <p class="cl-version__note">首页外观修正。</p>
         </section>
