@@ -2,6 +2,14 @@
    Peak 下载页样式
    ========================================================= */
 
+/* ============ 字体：MiSans（CDN） ============
+   该 CDN 把每个字重拆成独立字族（MiSans Normal / ExtraLight / Semibold …），
+   每个 @font-face 都只声明 font-weight: 400 —— 需要加粗时必须换字族，
+   否则浏览器会拿 400 的字形「合成假粗体」，字形发糊（见文件末尾的字重映射）。 */
+@import url('https://cdn.xrbk.cn/fonts/MiSans-Normal/result.css');
+@import url('https://cdn.xrbk.cn/fonts/MiSans-ExtraLight/result.css');
+@import url('https://cdn.xrbk.cn/fonts/MiSans-Semibold/result.css');
+
 /* ============ 基础 ============ */
 :root {
   /* 横向：距右、距下留白 */
@@ -16,6 +24,11 @@
 
   /* 顶栏尺寸（参考 ClassIsland 站点顶栏） */
   --appbar-h: 48px;
+
+  /* 字体：MiSans Normal 优先。覆盖 Fluent 主题写入的 --fontFamilyBase，
+     让 Shadow DOM 里的组件（按钮 / 对话框）也用同一套字体 */
+  --fontFamilyBase: 'MiSans Normal', 'Segoe UI Variable', 'PingFang SC',
+    'Microsoft YaHei', sans-serif !important;
 }
 
 * { box-sizing: border-box; }
@@ -25,6 +38,11 @@ html, body {
   margin: 0;
   overflow: hidden;           /* 界面不需要滚动 */
   background: #07080f;
+}
+
+body {
+  font-family: 'MiSans Normal', 'Segoe UI Variable', 'PingFang SC',
+    'Microsoft YaHei', sans-serif !important;
 }
 
 .sr-only {
@@ -323,6 +341,30 @@ fluent-button {
 
 .dock-group.is-open .toggle-chevron {
   transform: rotate(180deg);
+}
+
+/* 「下载整合包」右侧的版本号 + 更新日期：
+   字号更小、颜色更淡，并改用 MiSans ExtraLight 细体，与左侧主文案形成层级区分 */
+.toggle-meta {
+  flex: none;
+  align-self: center;
+  margin-left: 10px;
+  font-family: 'MiSans ExtraLight', 'MiSans Normal', 'Segoe UI Variable',
+    'PingFang SC', 'Microsoft YaHei', sans-serif;
+  font-size: 12px;
+  font-weight: 400;
+  font-synthesis: none;              /* 该字族只有 400 的面，禁止浏览器合成粗体 */
+  line-height: 16px;
+  letter-spacing: 0.02em;
+  font-variant-numeric: tabular-nums;
+  color: rgba(255, 255, 255, 0.78);
+  white-space: nowrap;
+}
+
+/* ExtraLight 没有更粗的面，版本号靠更高的不透明度与日期区分 */
+.toggle-meta__ver {
+  font-weight: 400;
+  color: rgba(255, 255, 255, 0.95);
 }
 
 /* 空心按钮（检查服务器状态）始终统一灰色填充，
@@ -808,7 +850,8 @@ fluent-button {
 
 .cl-version__head {
   display: flex;
-  align-items: baseline;
+  align-items: center;
+  flex-wrap: wrap;
   gap: 8px;
 }
 
@@ -826,7 +869,6 @@ fluent-button {
 }
 
 .cl-version__badge {
-  margin-left: auto;
   padding: 0 8px;
   border-radius: 999px;
   background: var(--colorPaletteGreenBackground2, #094509);
@@ -879,4 +921,73 @@ fluent-button {
 
 .cl-version__note {
   color: var(--colorNeutralForeground2, #d6d6d6);
+}
+
+/* 版本头右侧的下载组：说明文字 + 两个空心小按钮（CN / GLOBAL），整体靠右 */
+.cl-download {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-left: auto;
+}
+
+.cl-download__label {
+  font-size: 12px;
+  line-height: 16px;
+  color: var(--colorNeutralForeground3, #adadad);
+}
+
+/* 覆盖 .download-link 的整行宽度，按钮按内容宽度排 */
+.cl-download__btn {
+  display: inline-flex;
+  width: auto;
+}
+
+/* 组件未注册时的兜底外观，保证两个小按钮仍然可见可点 */
+.cl-download fluent-button:not(:defined) {
+  display: inline-flex;
+  align-items: center;
+  height: 24px;
+  padding: 0 8px;
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  border-radius: 4px;
+  font-size: 12px;
+  color: var(--colorNeutralForeground1, #ffffff);
+  white-space: nowrap;
+}
+
+/* ============ 字重映射（放在文件末尾：同优先级下靠顺序覆盖前面的 font-weight） ============
+   CDN 上每个 MiSans 字重都是独立字族，且 @font-face 一律声明 font-weight: 400。
+   元素若继续请求 600 / 700，浏览器会拿 400 的字形「合成假粗体」，字形发糊。
+   所以需要加粗的位置一律改用 MiSans Semibold 字族，并把字重压回 400。
+   以后新增加粗元素时，把选择器补进这个列表即可。 */
+:is(
+  strong,
+  b,
+  .help-content strong,
+  .server-card__name,
+  .status-badge,
+  .stat__value,
+  .help-note__title,
+  .help-fallback__title,
+  .cl-version__tag,
+  .cl-version__badge,
+  .cl-group__title,
+  .cl-list__title,
+  h2[slot="title"]
+) {
+  font-family: 'MiSans Semibold', 'MiSans Normal', 'Segoe UI Variable',
+    'PingFang SC', 'Microsoft YaHei', sans-serif;
+  font-weight: 400;
+}
+
+/* Fluent 按钮内部请求 --fontWeightSemibold(600)：
+   默认 / 大号按钮改用 Semibold 字族并把令牌压回 400；
+   小号按钮（size="small"）本身请求常规字重，保持 MiSans Normal。 */
+fluent-button:not([size="small"]) {
+  --fontFamilyBase: 'MiSans Semibold', 'MiSans Normal', 'Segoe UI Variable',
+    'PingFang SC', 'Microsoft YaHei', sans-serif;
+  --fontWeightSemibold: 400;
 }
