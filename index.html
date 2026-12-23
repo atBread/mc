@@ -6,17 +6,18 @@
   <title>Peak - [atBread]</title>
 
   <!-- 首帧背景：外部 CSS/图片就绪前先铺深色底 + bg.webp，避免跨域跳转落地时闪白 -->
+  <!-- ?v= 缓存穿透：每次发布时递增版本号，强制浏览器与 CDN 拉取新文件 -->
   <style>
-    html, body { background: #07080f url("./src/bg.webp") center / cover no-repeat !important; }
+    html, body { background: #07080f url("./src/bg.webp?v=20261224") center / cover no-repeat !important; }
   </style>
-  <link rel="preload" as="image" href="./src/bg.webp" fetchpriority="high" />
+  <link rel="preload" as="image" href="./src/bg.webp?v=20261224" fetchpriority="high" />
 
   <!-- 微软 Fluent UI 设计令牌（组件脚本在 src/main.js 中动态加载） -->
   <link rel="preconnect" href="https://unpkg.com" crossorigin />
   <link rel="preconnect" href="https://esm.sh" crossorigin />
 
-  <link rel="stylesheet" href="./src/style.css" />
-  <script src="./src/main.js"></script>
+  <link rel="stylesheet" href="./src/style.css?v=20261224" />
+  <script src="./src/main.js?v=20261224"></script>
 </head>
 <body>
   <!-- 顶栏：参考 ClassIsland 站点顶栏 -->
@@ -24,7 +25,7 @@
     <div class="app-bar__content">
       <div class="app-bar__left">
         <div class="app-bar__brand">
-          <img class="app-bar__logo" src="./src/peakicony.svg" alt="Peak" draggable="false" />
+          <img class="app-bar__logo" src="./src/peakicony.svg?v=20261224" alt="Peak" draggable="false" />
         </div>
 
         <nav class="app-bar__nav" aria-label="站点导航">
@@ -40,7 +41,7 @@
 
   <main class="stage">
     <!-- 背景图替换 src -->
-    <img class="stage__bg" src="./src/bg.webp" alt="" aria-hidden="true" draggable="false" />
+    <img class="stage__bg" src="./src/bg.webp?v=20261224" alt="" aria-hidden="true" draggable="false" />
 
     <section class="dock" id="dock" aria-label="快捷操作">
       <div class="dock__veil" aria-hidden="true"></div>
